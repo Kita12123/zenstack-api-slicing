@@ -1,0 +1,39 @@
+{
+  "name": "zenstack-api-slicing",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "plugin.zmodel"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build",
+    "generate": "zen generate --schema tests/schema.zmodel -o tests/generated --no-version-check --no-tips",
+    "test": "npm run build && npm run generate && tsc --noEmit --module nodenext --strict --skipLibCheck tests/*.test.ts && node --import tsx --test tests/*.test.ts"
+  },
+  "peerDependencies": {
+    "@zenstackhq/orm": "^3.10.5",
+    "@zenstackhq/schema": "^3.10.5",
+    "@zenstackhq/sdk": "^3.10.5",
+    "@zenstackhq/server": "^3.10.5"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7",
+    "@types/node": "^24",
+    "@zenstackhq/cli": "3.10.5",
+    "@zenstackhq/plugin-policy": "3.10.5",
+    "@zenstackhq/server": "3.10.5",
+    "better-sqlite3": "^12",
+    "hono": "^4.13.7",
+    "tsx": "^4",
+    "typescript": "^5.9"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./plugin.zmodel": "./plugin.zmodel",
+    "./rpc": "./dist/rpc.js"
+  }
+}

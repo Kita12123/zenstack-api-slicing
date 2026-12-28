@@ -1,0 +1,42 @@
+datasource db {
+    provider = "sqlite"
+    url = "file:test.db"
+}
+plugin apiSlicing {
+    provider = "zenstack-api-slicing"
+}
+model Product {
+    id Int @id
+    name String
+    orders Order[]
+    logs AuditLog[]
+    @@api('all')
+    @@allow('all', true)
+}
+model Order {
+    id Int @id
+    productId Int
+    product Product @relation(fields: [productId], references: [id])
+    tenant Int
+    @@api('read')
+    @@allow('all', tenant == auth().id)
+}
+model AuditLog {
+    id Int @id
+    productId Int
+    product Product @relation(fields: [productId], references: [id])
+    @@api('none')
+    @@allow('all', true)
+}
+model Internal {
+    id Int @id
+}
+type Auth {
+    id Int
+    @@auth
+}
+
+plugin policy {
+    provider = "@zenstackhq/plugin-policy"
+}
+procedure secret(): String

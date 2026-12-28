@@ -1,0 +1,2 @@
+/** Public CRUD operations. Omit for a private model. */
+attribute @@api(_ operations: String @@@completionHint(["'all'", "'none'", "'create'", "'read'", "'update'", "'delete'"]))
