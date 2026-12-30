@@ -1,2 +1,5 @@
-/** Public CRUD operations. Omit for a private model. */
+/** Public CRUD operations. Defaults to all. Use 'none' for private models. */
 attribute @@api(_ operations: String @@@completionHint(["'all'", "'none'", "'create'", "'read'", "'update'", "'delete'"]))
+
+/** Defaults to public. Use @@@api('none') for internal procedures. */
+attribute @@@api(_ visibility: String? @@@completionHint(["'all'", "'none'"]))

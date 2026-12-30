@@ -5,11 +5,12 @@ import { operations } from '../src/operations.js';
 import { apiSlicing } from './generated/api-slicing.generated.js';
 
 test('CLI output includes only declared CRUD operations', () => {
-    assert.deepEqual(apiSlicing.includedModels, ['Product', 'Order']);
-    assert.deepEqual(apiSlicing.includedProcedures, []);
+    assert.deepEqual(apiSlicing.includedModels, ['Product', 'Order', 'DefaultItem']);
+    assert.deepEqual(apiSlicing.includedProcedures, ['orderCount', 'confirmOrder']);
     assert.deepEqual(new Set(apiSlicing.models.product.includedOperations), new Set(AllCrudOperations));
     assert.deepEqual(new Set(apiSlicing.models.order.includedOperations), new Set(AllReadOperations));
-    assert.deepEqual(operations('M'), []);
+    assert.deepEqual(operations('M'), operations('M', 'all'));
+    assert.deepEqual(apiSlicing.models.defaultItem, apiSlicing.models.product);
     assert.deepEqual(operations('M', 'none'), []);
     assert.deepEqual(operations('M', 'delete'), ['delete', 'deleteMany']);
 });

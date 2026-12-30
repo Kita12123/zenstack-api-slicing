@@ -8,8 +8,8 @@ const groups = {
 type Crud = keyof typeof groups;
 const crud = Object.keys(groups) as Crud[];
 
-export function operations(model: string, value?: string): string[] {
-    if (value === undefined || value.trim() === 'none') return [];
+export function operations(model: string, value = 'all'): string[] {
+    if (value.trim() === 'none') return [];
     const tokens = value.trim() === 'all' ? crud : value.split(',').map(s => s.trim());
     const allowed = new Set<string>();
     for (const token of tokens) {

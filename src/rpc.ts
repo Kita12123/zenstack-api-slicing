@@ -23,6 +23,17 @@ export function publicRpc<S extends SchemaDef>(handler: RPCApiHandler<S>, slicin
         for (const op of models[key]?.includedOperations ?? []) routes.add(key + '/' + op);
     }
     const schema = handler.schema;
+    const procedures = new Set<PropertyKey>(slicing.includedProcedures ?? []);
+    const procedureGuard = definePlugin(schema, {
+        id: 'zenstack-api-slicing-procedures',
+        async onProcedure({ input, proceed }) {
+            // Only the args envelope belongs to the caller. The client comes from the server.
+            if (input && Object.keys(input).some(key => key !== 'args')) {
+                throw new ORMError(ORMErrorReason.INVALID_INPUT, 'Unexpected procedure input');
+            }
+            return proceed(input);
+        },
+    });
     const relations = new Map(Object.entries(schema.models).map(([name, model]) => [
         name, new Set(Object.values(model.fields).filter(f => f.relation).map(f => f.name)),
     ]));
@@ -40,11 +51,18 @@ export function publicRpc<S extends SchemaDef>(handler: RPCApiHandler<S>, slicin
         log: handler.log,
         async handleRequest(request: Parameters<typeof handler.handleRequest>[0]) {
             const parts = request.path.split('/').filter(Boolean);
-            // Reject non-CRUD routes (including transactions and procedures) before dispatch.
-            if (parts.length !== 2 || !routes.has(parts.join('/'))) {
+            const isProcedure = parts[0] === '$procs';
+            const allowed = isProcedure
+                ? procedures.has(parts[1]) && Object.hasOwn(schema.procedures ?? {}, parts[1])
+                : routes.has(parts.join('/'));
+            if (parts.length !== 2 || !allowed) {
                 return { status: 403, body: { error: { message: 'Operation not exposed' } } };
             }
             const db = request.client;
+            // Trusted procedure handlers use the request's internal client and its policies.
+            if (isProcedure) {
+                return handler.handleRequest({ ...request, client: db.$use(procedureGuard) });
+            }
             const options: typeof db.$options = { ...db.$options, slicing };
             const client = db.$setOptions(options).$use(guard);
             return handler.handleRequest({ ...request, client });

@@ -18,6 +18,7 @@ model Order {
     productId Int
     product Product @relation(fields: [productId], references: [id])
     tenant Int
+    confirmed Boolean @default(false)
     @@api('read')
     @@allow('all', tenant == auth().id)
 }
@@ -28,8 +29,9 @@ model AuditLog {
     @@api('none')
     @@allow('all', true)
 }
-model Internal {
+model DefaultItem {
     id Int @id
+    @@allow('all', true)
 }
 type Auth {
     id Int
@@ -39,4 +41,6 @@ type Auth {
 plugin policy {
     provider = "@zenstackhq/plugin-policy"
 }
-procedure secret(): String
+procedure secret(): String @@@api('none')
+procedure orderCount(): Int
+mutation procedure confirmOrder(id: Int): Int
