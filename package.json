@@ -1,6 +1,12 @@
 {
   "name": "zenstack-api-slicing",
   "version": "0.1.0",
+  "description": "Generate ZenStack v3 API slicing rules from @@api declarations in ZModel.",
+  "keywords": ["zenstack", "zmodel", "api-slicing", "crud"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kita12123/zenstack-api-slicing.git"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

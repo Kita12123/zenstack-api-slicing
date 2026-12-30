@@ -4,13 +4,26 @@
 
 ## 導入
 
+ZenStack v3 プロジェクトで次のコマンドを実行します。
+
+```sh
+npm install zenstack-api-slicing
+```
+
+<details>
+<summary>GitHub またはローカルのパッケージから導入する場合</summary>
+
 利用先の ZenStack プロジェクトから GitHub を指定してインストールできます。Git と npm のビルドスクリプト実行が必要です。バージョンを固定するには `#main` を `#コミットSHA` に置き換えてください。
 
 ```sh
 npm install "git+https://github.com/Kita12123/zenstack-api-slicing.git#main"
 ```
 
-ビルド済みファイルを配布する場合は、このリポジトリで `npm ci && npm pack` を実行し、利用先で `npm install /path/to/zenstack-api-slicing-0.1.0.tgz` を実行します。インストール後、次のように ZModel に登録します。
+ビルド済みファイルを配布する場合は、このリポジトリで `npm ci && npm pack` を実行し、利用先で `npm install /path/to/zenstack-api-slicing-0.1.0.tgz` を実行します。
+
+</details>
+
+インストール後、次のように ZModel に登録します。
 
 ```zmodel
 plugin apiSlicing {
